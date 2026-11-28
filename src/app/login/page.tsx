@@ -153,6 +153,10 @@ export default function LoginPage() {
             ))}
           </div>
         </div>
+
+        <p className="text-center text-xs text-slate-500 pt-2">
+          © 2026 Mubarak&apos;s Project · All Rights Reserved
+        </p>
       </div>
     </div>
   );
