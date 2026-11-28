@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(cuid())
+  name         String
+  email        String         @unique
+  passwordHash String
+  role         String         @default("TYREMAN") // ADMIN | TYREMAN | VIEWER
+  active       Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  movements    TyreMovement[]
+  inspections  Inspection[]
+  scrapRecords ScrapRecord[]
+}
+
+model Unit {
+  id         String   @id @default(cuid())
+  unitCode   String   @unique
+  unitType   String   // RIGID_DT_6 | DT_10 | DT_12 | ADT_6 | LOADER_4 | GRADER_6
+  model      String
+  wheelCount Int      @default(6)
+  currentHm  Float    @default(0)
+  status     String   @default("OPERATING") // OPERATING | BREAKDOWN | STANDBY
+  site       String   @default("Main Pit")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  tyres        Tyre[]
+  movements    TyreMovement[]
+  inspections  Inspection[]
+  scrapRecords ScrapRecord[]
+}
+
+model Tyre {
+  id               String    @id @default(cuid())
+  serialNumber     String    @unique
+  brand            String
+  size             String
+  pattern          String
+  compound         String    @default("E4")
+  otd              Float     // Original Tread Depth (mm)
+  minRtd           Float     @default(10) // Condemnation RTD (mm)
+  currentRtd       Float
+  recommendedPsi   Float     @default(100)
+  purchasePriceIdr Float
+  purchaseDate     DateTime  @default(now())
+  status           String    @default("NEW") // NEW | INSTALLED | REPAIR | SCRAP
+  accumulatedHm    Float     @default(0)
+  currentUnitId    String?
+  currentPosition  Int?
+  installedUnitHm  Float?
+  installedAt      DateTime?
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  currentUnit  Unit?          @relation(fields: [currentUnitId], references: [id], onDelete: SetNull)
+  movements    TyreMovement[]
+  inspections  Inspection[]
+  scrapRecord  ScrapRecord?
+}
+
+model TyreMovement {
+  id            String   @id @default(cuid())
+  tyreId        String
+  unitId        String
+  movementType  String   // INSTALL | REMOVE | ROTATE
+  fromPosition  Int?
+  toPosition    Int?
+  unitHm        Float
+  tyreHmDelta   Float    @default(0)
+  rtd           Float
+  reason        String?
+  notes         String?
+  performedById String
+  movementDate  DateTime @default(now())
+
+  tyre        Tyre @relation(fields: [tyreId], references: [id], onDelete: Cascade)
+  unit        Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  performedBy User @relation(fields: [performedById], references: [id])
+}
+
+model Inspection {
+  id             String   @id @default(cuid())
+  tyreId         String
+  unitId         String
+  position       Int
+  unitHm         Float
+  pressurePsi    Float
+  recommendedPsi Float
+  pressureStatus String   // NORMAL | UNDER | OVER | CRITICAL
+  rtdLeft        Float
+  rtdCenter      Float
+  rtdRight       Float
+  rtdAvg         Float
+  rtdStatus      String   // GOOD | WARNING | CRITICAL
+  condition      String   @default("OK") // OK | CUT | SEPARATION | MISMATCH | UNEVEN_WEAR | BULGE | OTHER
+  findings       String?
+  inspectorId    String
+  inspectedAt    DateTime @default(now())
+
+  tyre      Tyre @relation(fields: [tyreId], references: [id], onDelete: Cascade)
+  unit      Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  inspector User @relation(fields: [inspectorId], references: [id])
+}
+
+model DamageCode {
+  id          String  @id @default(cuid())
+  code        String  @unique
+  name        String
+  category    String  // NORMAL_WEAR | OPERATIONAL | MAINTENANCE | MANUFACTURING
+  isPremature Boolean @default(true)
+  description String?
+
+  scrapRecords ScrapRecord[]
+}
+
+model ScrapRecord {
+  id           String   @id @default(cuid())
+  tyreId       String   @unique
+  damageCodeId String
+  unitId       String?
+  position     Int?
+  finalRtd     Float
+  finalHm      Float
+  finalCphIdr  Float
+  isPremature  Boolean  @default(false)
+  rootCause    String
+  photoUrl     String?
+  recordedById String
+  scrapDate    DateTime @default(now())
+
+  tyre       Tyre       @relation(fields: [tyreId], references: [id], onDelete: Cascade)
+  damageCode DamageCode @relation(fields: [damageCodeId], references: [id])
+  unit       Unit?      @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  recordedBy User       @relation(fields: [recordedById], references: [id])
+}
