@@ -13,6 +13,7 @@ ENV DATABASE_URL="file:/app/data/ttc.db"
 
 RUN npx prisma generate
 RUN npm run build
+RUN mkdir -p /app/public
 
 # Stage 2: Production runner
 FROM node:22-alpine AS runner
