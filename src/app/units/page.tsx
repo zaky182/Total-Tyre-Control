@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import AppShell, { CurrentUser } from "@/components/AppShell";
 import WheelDiagram, { DiagramTyre } from "@/components/WheelDiagram";
+import TyreHistoryModal from "@/components/TyreHistoryModal";
 import {
   formatIdr,
   formatNumber,
@@ -42,7 +43,7 @@ interface UnitDetail extends UnitListItem {
     rtd: number;
     reason: string | null;
     movementDate: string;
-    tyre: { serialNumber: string; brand: string };
+    tyre: { id: string; serialNumber: string; brand: string };
     performedBy: { name: string };
   }[];
 }
@@ -89,6 +90,7 @@ export default function UnitsPage() {
 
   // Update HM
   const [hmInput, setHmInput] = useState("");
+  const [historyTyreId, setHistoryTyreId] = useState<string | null>(null);
 
   const loadUnits = useCallback(async () => {
     const res = await fetch("/api/units");
@@ -379,16 +381,31 @@ export default function UnitsPage() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
                       <div>
                         <p className="text-xs text-amber-400 font-bold uppercase">
                           {unitDetail.unitCode} — POSISI {selectedPos}
                         </p>
-                        <h3 className="text-base font-bold text-white mt-0.5">
-                          {selectedTyre
-                            ? selectedTyre.serialNumber
-                            : "Posisi Kosong (Belum Terpasang Ban)"}
-                        </h3>
+                        {selectedTyre ? (
+                          <button
+                            type="button"
+                            onClick={() => setHistoryTyreId(selectedTyre.id)}
+                            title="Klik untuk melihat riwayat lengkap ban"
+                            className="group mt-0.5 flex items-center gap-2 text-left"
+                          >
+                            <span className="text-base font-bold font-mono text-white group-hover:text-amber-400 underline decoration-amber-500/40 underline-offset-4 transition-colors">
+                              {selectedTyre.serialNumber}
+                            </span>
+                            <span className="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 font-semibold group-hover:bg-amber-500/25 flex items-center gap-1">
+                              <History className="w-3 h-3" />
+                              Riwayat
+                            </span>
+                          </button>
+                        ) : (
+                          <h3 className="text-base font-bold text-white mt-0.5">
+                            Posisi Kosong (Belum Terpasang Ban)
+                          </h3>
+                        )}
                       </div>
                     </div>
 
@@ -644,7 +661,15 @@ export default function UnitsPage() {
                           </span>
                         </div>
                         <p className="text-slate-200 font-medium mt-0.5">
-                          SN: {mv.tyre.serialNumber} ({mv.tyre.brand})
+                          SN:{" "}
+                          <button
+                            type="button"
+                            onClick={() => setHistoryTyreId(mv.tyre.id)}
+                            className="font-mono text-amber-400 hover:text-amber-300 underline decoration-amber-500/40 underline-offset-2"
+                          >
+                            {mv.tyre.serialNumber}
+                          </button>{" "}
+                          ({mv.tyre.brand})
                         </p>
                         <p className="text-[11px] text-slate-400">
                           HM Unit: {formatNumber(mv.unitHm)} • RTD: {mv.rtd}mm
@@ -660,6 +685,12 @@ export default function UnitsPage() {
             </div>
           </div>
         )}
+
+        {/* Tyre Lifecycle History Modal */}
+        <TyreHistoryModal
+          tyreId={historyTyreId}
+          onClose={() => setHistoryTyreId(null)}
+        />
 
         {/* Add Unit Modal */}
         {showAddUnit && (
