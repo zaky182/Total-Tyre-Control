@@ -63,7 +63,7 @@ export default function LoginPage() {
             <Disc3 className="w-8 h-8 text-amber-400" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-white">
-            Total Tyre Control (TTC)
+            Tyre Management System
           </h1>
           <p className="text-sm text-slate-400">
             Sistem Manajemen Ban OTR &amp; Alat Berat Mining (HM &amp; CPH)

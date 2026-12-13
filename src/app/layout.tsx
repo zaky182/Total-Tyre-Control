@@ -3,7 +3,7 @@ import "./globals.css";
 import SpinningFavicon from "@/components/SpinningFavicon";
 
 export const metadata: Metadata = {
-  title: "Total Tyre Control (TTC) — Mining & OTR",
+  title: "Tyre Management System — Mining & OTR",
   description:
     "Sistem manajemen siklus hidup ban OTR tambang: Master Ban, Posisi Roda Interaktif, Movement, Inspeksi PSI/RTD, Scrap Analysis, dan CPH.",
   icons: {

@@ -77,7 +77,7 @@ export default function AppShell({ children, onUserLoaded }: AppShellProps) {
       <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-400">
         <div className="flex flex-col items-center gap-3">
           <Disc3 className="w-10 h-10 text-amber-500 animate-spin" />
-          <p className="text-sm font-medium">Memuat Total Tyre Control...</p>
+          <p className="text-sm font-medium">Memuat Tyre Management System...</p>
         </div>
       </div>
     );
@@ -104,9 +104,9 @@ export default function AppShell({ children, onUserLoaded }: AppShellProps) {
           </div>
           <div>
             <h1 className="font-bold text-slate-100 leading-tight tracking-tight">
-              TTC Mining
+              Tyre Management
             </h1>
-            <p className="text-xs text-slate-400">Total Tyre Control OTR</p>
+            <p className="text-xs text-slate-400">System — Mining &amp; OTR</p>
           </div>
         </div>
 
@@ -174,7 +174,7 @@ export default function AppShell({ children, onUserLoaded }: AppShellProps) {
           <Disc3 className="w-6 h-6 text-amber-400" />
           <div>
             <p className="font-bold text-sm text-slate-100 leading-none">
-              TTC Mining
+              Tyre Management System
             </p>
             <p className="text-[11px] text-slate-400">{user.role}</p>
           </div>

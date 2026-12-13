@@ -94,7 +94,7 @@ export default function DashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-white tracking-tight">
-              Dashboard Total Tyre Control
+              Dashboard Tyre Management System
             </h1>
             <p className="text-sm text-slate-400">
               Ringkasan performa ban OTR, CPH (IDR/HM), Projected Life, dan peringatan lapangan.

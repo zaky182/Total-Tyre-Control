@@ -1,4 +1,4 @@
-# Total Tyre Control (TTC) — Mining / OTR
+# Tyre Management System — Mining / OTR
 
 Aplikasi web manajemen siklus hidup ban OTR & Alat Berat Mining berbasis **HM (Hour Meter)** dan **CPH (IDR/HM)**.
 
