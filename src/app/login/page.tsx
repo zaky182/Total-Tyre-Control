@@ -30,10 +30,22 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [demoMode, setDemoMode] = useState(false);
+  const [company, setCompany] = useState<{
+    companyName: string;
+    siteName: string;
+    logoUrl: string | null;
+  } | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    fetch("/api/company")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.company) setCompany(d.company);
+      })
+      .catch(() => {});
+
     fetch("/api/auth/me")
       .then((r) => r.json())
       .then((data) => {
@@ -77,9 +89,17 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-slate-950 p-4">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center">
-            <Disc3 className="w-8 h-8 text-amber-400" />
-          </div>
+          {company?.logoUrl ? (
+            <img
+              src={company.logoUrl}
+              alt={company.companyName}
+              className="w-16 h-16 mx-auto rounded-2xl object-contain bg-white p-1.5 border border-slate-700"
+            />
+          ) : (
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center">
+              <Disc3 className="w-8 h-8 text-amber-400" />
+            </div>
+          )}
           <div className="flex items-center justify-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-white">
               Tyre Management System
@@ -91,7 +111,9 @@ export default function LoginPage() {
             )}
           </div>
           <p className="text-sm text-slate-400">
-            Sistem Manajemen Ban OTR &amp; Alat Berat Mining (HM &amp; CPH)
+            {company?.companyName
+              ? `${company.companyName} — ${company.siteName}`
+              : "Sistem Manajemen Ban OTR & Alat Berat Mining (HM & CPH)"}
           </p>
         </div>
 

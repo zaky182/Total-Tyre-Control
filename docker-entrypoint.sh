@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-mkdir -p /app/data /app/public/uploads/scrap
+mkdir -p /app/data /app/public/uploads/scrap /app/public/uploads/company
 
 echo "[TTC] Syncing Prisma SQLite database..."
 npx prisma db push --skip-generate

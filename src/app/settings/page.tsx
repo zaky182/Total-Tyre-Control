@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   AlertTriangle,
   X,
+  Building2,
+  Upload,
 } from "lucide-react";
 
 interface UserItem {
@@ -44,6 +46,17 @@ export default function SettingsPage() {
   const [pwdMsg, setPwdMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [pwdSaving, setPwdSaving] = useState(false);
 
+  // Admin: Company Profile (White-Label)
+  const [companyForm, setCompanyForm] = useState({
+    companyName: "PT Mining Operations",
+    siteName: "Main Pit Site",
+    address: "",
+    logoUrl: "" as string | null,
+  });
+  const [companyMsg, setCompanyMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [companySaving, setCompanySaving] = useState(false);
+  const [logoUploading, setLogoUploading] = useState(false);
+
   // Admin: New User Form
   const [uForm, setUForm] = useState({
     name: "",
@@ -68,9 +81,10 @@ export default function SettingsPage() {
   });
 
   const loadData = useCallback(async () => {
-    const [uRes, dRes] = await Promise.all([
+    const [uRes, dRes, cRes] = await Promise.all([
       fetch("/api/users"),
       fetch("/api/damage-codes"),
+      fetch("/api/company"),
     ]);
     if (uRes.ok) {
       const uData = await uRes.json();
@@ -80,7 +94,57 @@ export default function SettingsPage() {
       const dData = await dRes.json();
       setDamageCodes(dData.damageCodes || []);
     }
+    if (cRes.ok) {
+      const cData = await cRes.json();
+      if (cData.company) {
+        setCompanyForm({
+          companyName: cData.company.companyName || "",
+          siteName: cData.company.siteName || "",
+          address: cData.company.address || "",
+          logoUrl: cData.company.logoUrl || null,
+        });
+      }
+    }
   }, []);
+
+  async function handleLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setLogoUploading(true);
+    setCompanyMsg(null);
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("folder", "company");
+    const res = await fetch("/api/uploads", { method: "POST", body: fd });
+    const data = await res.json();
+    setLogoUploading(false);
+    if (!res.ok) {
+      setCompanyMsg({ type: "err", text: data.error || "Gagal upload logo." });
+      return;
+    }
+    setCompanyForm((prev) => ({ ...prev, logoUrl: data.url }));
+  }
+
+  async function handleSaveCompany(e: React.FormEvent) {
+    e.preventDefault();
+    setCompanySaving(true);
+    setCompanyMsg(null);
+    const res = await fetch("/api/company", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(companyForm),
+    });
+    const data = await res.json();
+    setCompanySaving(false);
+    if (!res.ok) {
+      setCompanyMsg({ type: "err", text: data.error || "Gagal menyimpan profil perusahaan." });
+      return;
+    }
+    setCompanyMsg({
+      type: "ok",
+      text: "Profil & logo perusahaan berhasil disimpan (akan tampil di Login, Sidebar, dan Kop Berita Acara Scrap).",
+    });
+  }
 
   useEffect(() => {
     if (user?.role === "ADMIN") {
@@ -303,6 +367,131 @@ export default function SettingsPage() {
 
         {/* Admin Only Sections */}
         {user?.role === "ADMIN" && (
+          <div className="space-y-6">
+            {/* Company Branding / White-Label */}
+            <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+              <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
+                <Building2 className="w-5 h-5 text-amber-400" />
+                <div>
+                  <h2 className="text-base font-bold text-white">
+                    Profil &amp; Logo Perusahaan (White-Label)
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Tampil otomatis pada Halaman Login, Sidebar, dan Kop Surat Berita Acara Scrap (PDF).
+                  </p>
+                </div>
+              </div>
+
+              {companyMsg && (
+                <div
+                  className={`p-3 rounded-xl border text-xs font-medium ${
+                    companyMsg.type === "ok"
+                      ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                      : "bg-red-500/15 border-red-500/40 text-red-300"
+                  }`}
+                >
+                  {companyMsg.text}
+                </div>
+              )}
+
+              <form
+                onSubmit={handleSaveCompany}
+                className="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs"
+              >
+                {/* Logo Uploader */}
+                <div className="md:col-span-4 flex flex-col items-center justify-center p-4 rounded-xl bg-slate-950 border border-slate-800 gap-3">
+                  {companyForm.logoUrl ? (
+                    <img
+                      src={companyForm.logoUrl}
+                      alt="Logo Perusahaan"
+                      className="w-24 h-24 object-contain bg-white rounded-xl p-2 border border-slate-700"
+                    />
+                  ) : (
+                    <div className="w-24 h-24 rounded-xl bg-slate-900 border border-dashed border-slate-700 flex items-center justify-center text-slate-500 text-[11px] text-center p-2">
+                      Belum ada logo
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <label className="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold flex items-center gap-1.5">
+                      <Upload className="w-3.5 h-3.5" />
+                      {logoUploading ? "Mengupload..." : "Upload Logo"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleLogoUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    {companyForm.logoUrl && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCompanyForm((prev) => ({ ...prev, logoUrl: null }))
+                        }
+                        className="px-2.5 py-1.5 rounded-lg bg-red-500/15 text-red-300 font-semibold"
+                      >
+                        Hapus
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Company Fields */}
+                <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-slate-400 mb-1">
+                      Nama Perusahaan
+                    </label>
+                    <input
+                      required
+                      value={companyForm.companyName}
+                      onChange={(e) =>
+                        setCompanyForm({ ...companyForm, companyName: e.target.value })
+                      }
+                      placeholder="Contoh: PT Tambang Sejahtera"
+                      className="w-full p-2.5 rounded-lg bg-slate-950 border border-slate-700 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-slate-400 mb-1">
+                      Nama Site / Project
+                    </label>
+                    <input
+                      required
+                      value={companyForm.siteName}
+                      onChange={(e) =>
+                        setCompanyForm({ ...companyForm, siteName: e.target.value })
+                      }
+                      placeholder="Contoh: Site Kalimantan Selatan"
+                      className="w-full p-2.5 rounded-lg bg-slate-950 border border-slate-700 text-white"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-slate-400 mb-1">
+                      Alamat / Keterangan Kop Surat (Opsional)
+                    </label>
+                    <input
+                      value={companyForm.address}
+                      onChange={(e) =>
+                        setCompanyForm({ ...companyForm, address: e.target.value })
+                      }
+                      placeholder="Jl. Hauling KM 12, Kec. ..., Kab. ..."
+                      className="w-full p-2.5 rounded-lg bg-slate-950 border border-slate-700 text-white"
+                    />
+                  </div>
+                  <div className="sm:col-span-2 flex justify-end items-end">
+                    <button
+                      type="submit"
+                      disabled={companySaving}
+                      className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold"
+                    >
+                      {companySaving ? "Menyimpan..." : "Simpan Profil Perusahaan"}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* User Management */}
             <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
@@ -518,6 +707,7 @@ export default function SettingsPage() {
                 ))}
               </div>
             </div>
+          </div>
           </div>
         )}
 

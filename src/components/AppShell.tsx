@@ -43,11 +43,23 @@ export default function AppShell({ children, onUserLoaded }: AppShellProps) {
   const router = useRouter();
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [demoMode, setDemoMode] = useState(false);
+  const [company, setCompany] = useState<{
+    companyName: string;
+    siteName: string;
+    logoUrl: string | null;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
+    fetch("/api/company")
+      .then((r) => r.json())
+      .then((d) => {
+        if (active && d.company) setCompany(d.company);
+      })
+      .catch(() => {});
+
     fetch("/api/auth/me")
       .then((r) => r.json())
       .then((data) => {
@@ -99,14 +111,24 @@ export default function AppShell({ children, onUserLoaded }: AppShellProps) {
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-slate-900 border-r border-slate-800">
         <div className="p-5 border-b border-slate-800 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center">
-            <Disc3 className="w-6 h-6 text-amber-400" />
-          </div>
-          <div>
-            <h1 className="font-bold text-slate-100 leading-tight tracking-tight">
+          {company?.logoUrl ? (
+            <img
+              src={company.logoUrl}
+              alt={company.companyName}
+              className="w-10 h-10 rounded-xl object-contain bg-white/95 p-1 border border-slate-700 shrink-0"
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0">
+              <Disc3 className="w-6 h-6 text-amber-400" />
+            </div>
+          )}
+          <div className="min-w-0">
+            <h1 className="font-bold text-slate-100 leading-tight tracking-tight truncate">
               Tyre Management
             </h1>
-            <p className="text-xs text-slate-400">System — Mining &amp; OTR</p>
+            <p className="text-xs text-slate-400 truncate">
+              {company?.companyName || "System — Mining & OTR"}
+            </p>
             {demoMode && (
               <span className="inline-block mt-1 text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold uppercase tracking-wider">
                 Demo Mode

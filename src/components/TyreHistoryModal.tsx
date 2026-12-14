@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { formatIdr, formatNumber } from "@/lib/ttc";
-import { X, Truck, ClipboardCheck, AlertTriangle } from "lucide-react";
+import { X, Truck, ClipboardCheck, AlertTriangle, Printer } from "lucide-react";
 
 interface TyreDetail {
   id: string;
@@ -60,6 +60,7 @@ interface TyreDetail {
     inspector: { name: string };
   }[];
   scrapRecord: {
+    id: string;
     scrapDate: string;
     finalRtd: number;
     finalHm: number;
@@ -393,14 +394,25 @@ export default function TyreHistoryModal({
 
               {tab === "SCRAP" && tyre.scrapRecord && (
                 <div className="p-4 rounded-xl bg-slate-950 border border-red-500/30 text-xs space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-red-400">
                       {tyre.scrapRecord.damageCode.code} —{" "}
                       {tyre.scrapRecord.damageCode.name}
                     </span>
-                    <span className="text-slate-400">
-                      {tyre.scrapRecord.scrapDate.slice(0, 10)}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-slate-400">
+                        {tyre.scrapRecord.scrapDate.slice(0, 10)}
+                      </span>
+                      <a
+                        href={`/scrap/${tyre.scrapRecord.id}/print`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[11px] font-semibold flex items-center gap-1"
+                      >
+                        <Printer className="w-3 h-3" />
+                        Cetak Berita Acara
+                      </a>
+                    </div>
                   </div>
                   <p className="text-slate-300">{tyre.scrapRecord.rootCause}</p>
                   <div className="flex flex-wrap gap-4 text-[11px]">

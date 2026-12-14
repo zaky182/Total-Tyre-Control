@@ -144,3 +144,12 @@ model ScrapRecord {
   unit       Unit?      @relation(fields: [unitId], references: [id], onDelete: SetNull)
   recordedBy User       @relation(fields: [recordedById], references: [id])
 }
+
+model CompanySettings {
+  id          String   @id @default("default")
+  companyName String   @default("PT Mining Operations")
+  siteName    String   @default("Main Pit Site")
+  logoUrl     String?
+  address     String?
+  updatedAt   DateTime @updatedAt
+}

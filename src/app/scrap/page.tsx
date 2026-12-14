@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import AppShell, { CurrentUser } from "@/components/AppShell";
 import { formatIdr, formatNumber } from "@/lib/ttc";
-import { AlertTriangle, Camera, CheckCircle2, Image as ImageIcon } from "lucide-react";
+import { AlertTriangle, Camera, CheckCircle2, Image as ImageIcon, Printer } from "lucide-react";
 
 interface DamageCode {
   id: string;
@@ -408,9 +408,20 @@ export default function ScrapPage() {
                         {s.isPremature ? "PREMATURE FAILURE" : "NORMAL WEAR"}
                       </span>
                     </div>
-                    <span className="text-[11px] text-slate-400">
-                      {s.scrapDate.slice(0, 10)}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] text-slate-400">
+                        {s.scrapDate.slice(0, 10)}
+                      </span>
+                      <a
+                        href={`/scrap/${s.id}/print`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[11px] font-semibold flex items-center gap-1 transition-colors"
+                      >
+                        <Printer className="w-3 h-3" />
+                        Berita Acara (PDF)
+                      </a>
+                    </div>
                   </div>
 
                   <p className="text-xs text-slate-300">
