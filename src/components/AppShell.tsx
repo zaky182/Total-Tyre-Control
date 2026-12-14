@@ -35,13 +35,14 @@ const NAV_ITEMS = [
   { href: "/tyres", label: "Master Ban", icon: Disc3 },
   { href: "/inspections", label: "Inspeksi", icon: ClipboardCheck },
   { href: "/scrap", label: "Scrap & Analisa", icon: AlertTriangle },
-  { href: "/settings", label: "Pengaturan", icon: Settings, adminOnly: true },
+  { href: "/settings", label: "Pengaturan", icon: Settings },
 ];
 
 export default function AppShell({ children, onUserLoaded }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<CurrentUser | null>(null);
+  const [demoMode, setDemoMode] = useState(false);
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -56,6 +57,7 @@ export default function AppShell({ children, onUserLoaded }: AppShellProps) {
           return;
         }
         setUser(data.user);
+        setDemoMode(Boolean(data.demoMode));
         onUserLoaded?.(data.user);
         setLoading(false);
       })
@@ -83,9 +85,7 @@ export default function AppShell({ children, onUserLoaded }: AppShellProps) {
     );
   }
 
-  const visibleNav = NAV_ITEMS.filter(
-    (item) => !item.adminOnly || user.role === "ADMIN"
-  );
+  const visibleNav = NAV_ITEMS;
 
   const roleBadgeColor =
     user.role === "ADMIN"
@@ -107,6 +107,11 @@ export default function AppShell({ children, onUserLoaded }: AppShellProps) {
               Tyre Management
             </h1>
             <p className="text-xs text-slate-400">System — Mining &amp; OTR</p>
+            {demoMode && (
+              <span className="inline-block mt-1 text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold uppercase tracking-wider">
+                Demo Mode
+              </span>
+            )}
           </div>
         </div>
 

@@ -30,6 +30,7 @@ Buka `http://localhost:3000`.
    - `DATABASE_URL=file:/app/data/ttc.db`
    - `AUTH_SECRET=ganti-dengan-string-acak-panjang`
    - `COOKIE_SECURE=true` *(set `true` jika sudah pakai domain HTTPS; `false` jika masih akses lewat IP HTTP)*
+   - `DEMO_MODE=false` *(set `true` hanya untuk server Demo agar tombol login akun demo muncul; set `false` atau kosongkan di server klien produksi)*
    - `SEED_ON_BOOT=true` *(opsional, aman karena idempotent — hanya mengisi data awal jika database masih kosong)*
 4. Tambahkan **2 Persistent Volumes** di menu **Advanced → Mounts** agar database dan foto scrap tidak hilang saat redeploy:
    - Volume 1: Mount Path `/app/data`

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Disc3, Lock, Mail, ArrowRight } from "lucide-react";
 
@@ -27,10 +27,28 @@ const DEMO_ACCOUNTS = [
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@ttcmining.id");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [demoMode, setDemoMode] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.user) {
+          router.replace("/");
+          return;
+        }
+        if (data.demoMode) {
+          setDemoMode(true);
+          setEmail("admin@ttcmining.id");
+          setPassword("admin123");
+        }
+      })
+      .catch(() => {});
+  }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -62,9 +80,16 @@ export default function LoginPage() {
           <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center">
             <Disc3 className="w-8 h-8 text-amber-400" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Tyre Management System
-          </h1>
+          <div className="flex items-center justify-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight text-white">
+              Tyre Management System
+            </h1>
+            {demoMode && (
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold uppercase tracking-wider">
+                Demo
+              </span>
+            )}
+          </div>
           <p className="text-sm text-slate-400">
             Sistem Manajemen Ban OTR &amp; Alat Berat Mining (HM &amp; CPH)
           </p>
@@ -92,7 +117,7 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500"
-                placeholder="nama@ttcmining.id"
+                placeholder="nama@perusahaan.com"
               />
             </div>
           </div>
@@ -124,35 +149,37 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* Demo Account Quick Switcher */}
-        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Akun Demo Bawaan (Klik untuk isi otomatis)
-          </p>
-          <div className="space-y-2">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.email}
-                type="button"
-                onClick={() => {
-                  setEmail(acc.email);
-                  setPassword(acc.pass);
-                }}
-                className="w-full text-left p-2.5 rounded-lg bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 transition-colors"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-amber-400">
-                    {acc.label}
-                  </span>
-                  <span className="text-[11px] text-slate-400 font-mono">
-                    {acc.email}
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-500 mt-0.5">{acc.desc}</p>
-              </button>
-            ))}
+        {/* Demo Account Quick Switcher — only visible when DEMO_MODE=true */}
+        {demoMode && (
+          <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Akun Demo Bawaan (Klik untuk isi otomatis)
+            </p>
+            <div className="space-y-2">
+              {DEMO_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.email}
+                  type="button"
+                  onClick={() => {
+                    setEmail(acc.email);
+                    setPassword(acc.pass);
+                  }}
+                  className="w-full text-left p-2.5 rounded-lg bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 transition-colors"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-amber-400">
+                      {acc.label}
+                    </span>
+                    <span className="text-[11px] text-slate-400 font-mono">
+                      {acc.email}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-0.5">{acc.desc}</p>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         <p className="text-center text-xs text-slate-500 pt-2">
           © 2026 Mubarak&apos;s Project · All Rights Reserved
