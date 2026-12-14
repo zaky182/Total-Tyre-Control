@@ -43,7 +43,10 @@ export async function POST(req: NextRequest) {
     await mkdir(uploadDir, { recursive: true });
     await writeFile(path.join(uploadDir, filename), buffer);
 
-    return NextResponse.json({ url: `/uploads/${folder}/${filename}` }, { status: 201 });
+    return NextResponse.json(
+      { url: `/api/uploads/${folder}/${filename}` },
+      { status: 201 }
+    );
   } catch (err) {
     console.error("Upload error:", err);
     return NextResponse.json({ error: "Gagal upload foto." }, { status: 500 });
